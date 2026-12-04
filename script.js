@@ -491,15 +491,6 @@ function obtenerDatosFormulario() {
       .trim();
 
 
-  const trabajador =
-    document
-      .getElementById(
-        "trabajador"
-      )
-      .value
-      .trim();
-
-
   const area =
     document
       .getElementById(
@@ -670,9 +661,6 @@ const comentarios =
     NumeroOperario:
       numeroOperario,
 
-    Trabajador:
-      trabajador,
-
     Area:
       area,
 
@@ -719,18 +707,6 @@ function validarFormulario(
 
   }
 
-
-  if (!datos.Trabajador) {
-
-
-    alert(
-      "Debe introducir el nombre del trabajador."
-    );
-
-
-    return false;
-
-  }
 
 
   if (!datos.Area) {
@@ -876,9 +852,6 @@ async function crearSolicitud() {
 
       `Operario: ` +
       `${datos.NumeroOperario}\n` +
-
-      `Trabajador: ` +
-      `${datos.Trabajador}\n` +
 
       `Motivo: ` +
       `${datos.Motivo}\n\n` +
