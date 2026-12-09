@@ -113,12 +113,15 @@
               <span class="required">*</span>
             </label>
 
-            <input
-              type="text"
+            <select
               id="area"
-              placeholder="Ej. Instalaciones"
               required
             >
+              <option value="" selected disabled>
+                Seleccione un área
+              </option>
+              <!-- Las opciones se cargan desde AREAS_PUESTOS (ver script al final) -->
+            </select>
 
           </div>
 
@@ -130,12 +133,15 @@
               <span class="required">*</span>
             </label>
 
-            <input
-              type="text"
+            <select
               id="puesto"
-              placeholder="Ej. Peón instalador"
               required
+              disabled
             >
+              <option value="" selected disabled>
+                Seleccione primero un área
+              </option>
+            </select>
 
           </div>
 
@@ -398,6 +404,103 @@
   <!-- ================================================= -->
 
   <script src="script.js"></script>
+
+
+  <!-- ================================================= -->
+  <!-- DESPLEGABLES ÁREA → PUESTO -->
+  <!-- ================================================= -->
+
+  <script>
+    (function () {
+
+      // Para añadir/quitar áreas o puestos, edite solo esta lista.
+      const AREAS_PUESTOS = {
+        "Taller metálico": [
+          "Jefe de taller metálico",
+          "Personal de soldadura",
+          "Personal de taller",
+          "Personal de taller (ETT)"
+        ],
+        "Inyección": [
+          "Personal de inyección, mezclas y molinos"
+        ],
+        "Oficina": [
+          "Personal comercial",
+          "Personal de oficina técnica y producción",
+          "Project manager"
+        ],
+        "Almacén": [
+          "Personal de almacén"
+        ],
+        "Limpieza": [
+          "Personal de limpieza"
+        ],
+        "Mantenimiento": [
+          "Personal de mantenimiento"
+        ],
+        "Instalaciones": [
+          "Personal de montaje de asientos y tribunas",
+          "Personal de montaje (ETT)"
+        ]
+      };
+
+      const selArea = document.getElementById("area");
+      const selPuesto = document.getElementById("puesto");
+
+      function opcion(texto, valor, marcadorVacio) {
+        const o = document.createElement("option");
+        o.value = valor;
+        o.textContent = texto;
+        if (marcadorVacio) {
+          o.disabled = true;
+          o.selected = true;
+        }
+        return o;
+      }
+
+      // Cargar áreas
+      Object.keys(AREAS_PUESTOS).forEach(function (area) {
+        selArea.appendChild(opcion(area, area));
+      });
+
+      // Rellenar puestos según el área elegida
+      function cargarPuestos() {
+        const puestos = AREAS_PUESTOS[selArea.value] || [];
+
+        selPuesto.innerHTML = "";
+        selPuesto.appendChild(
+          opcion(
+            puestos.length ? "Seleccione un puesto" : "Seleccione primero un área",
+            "",
+            true
+          )
+        );
+
+        puestos.forEach(function (p) {
+          selPuesto.appendChild(opcion(p, p));
+        });
+
+        // Si el área solo tiene un puesto, se selecciona automáticamente
+        if (puestos.length === 1) {
+          selPuesto.value = puestos[0];
+        }
+
+        selPuesto.disabled = puestos.length === 0;
+      }
+
+      selArea.addEventListener("change", cargarPuestos);
+
+      // Al pulsar "Nueva solicitud", volver al estado inicial
+      const btnNueva = document.getElementById("btnNuevaSolicitud");
+      if (btnNueva) {
+        btnNueva.addEventListener("click", function () {
+          selArea.value = "";
+          cargarPuestos();
+        });
+      }
+
+    })();
+  </script>
 
 
 </body>
