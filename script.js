@@ -37,7 +37,7 @@ const modelosEPI = {
     { nombre: "Bota electricista Voltio Panter SBP",  foto: "VOLTIO PANTER SBP.png",             areas: ["Mantenimiento"] },
     { nombre: "Bota de goma para agua",                                                          areas: ["Mantenimiento"] },
     { nombre: "Zapato Leo Würth S1",                  foto: "LEO WURTH S1.png",                  areas: ["Oficina"] },
-    { nombre: "Bota Fragua Plus Panter S3",           foto: "FRAGUA PLUS PANTER S3.png" }
+    { nombre: "Bota Fragua Plus Panter S3",           foto: "FRAGUA PLUS PANTER S3.png",         areas: ["Taller metálico", "Inyección"] }
 
   ],
 
