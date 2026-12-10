@@ -27,17 +27,17 @@ const modelosEPI = {
     "Modelo 3"
   ],
 
-    "Calzado de seguridad": [
+  "Calzado de seguridad": [
 
-    { nombre: "Zapato Sumun Panter S3",               foto: "SUMUN PANTER S3.png",               areas: ["Taller metálico", "Inyección"] },
-    { nombre: "Zapato Guepardo Adeepi S1",            foto: "GUEPARDO ADEEPI S1.png",           areas: ["Taller metálico", "Inyección"] },
-    { nombre: "Zapato Tigre Adeepi S1",               foto: "TIGRE ADEEPI S1.png",               areas: ["Taller metálico", "Inyección"] },
-    { nombre: "Zapato Naos Upower S3",                foto: "NAOS UPOWER S3.png",                areas: ["Instalaciones"] },
+    { nombre: "Zapato Sumun Panter S3",              foto: "SUMUN PANTER S3.png",              areas: ["Taller metálico", "Inyección"] },
+    { nombre: "Zapato Guepardo Adeepi S1",           foto: "GUEPARDO ADEEPI S1 .png",         areas: ["Taller metálico", "Inyección"] },
+    { nombre: "Zapato Tigre Adeepi S1",              foto: "TIGRE ADEEPI S1.png",              areas: ["Taller metálico", "Inyección"] },
+    { nombre: "Zapato Naos Upower S3",               foto: "NAOS UPOWER S3.png",               areas: ["Instalaciones"] },
     { nombre: "Zapato Run Net Airbox Low Diadora S3", foto: "RUN NET AIRBOX LOW DIADORA S3.png", areas: ["Instalaciones"] },
-    { nombre: "Bota electricista Voltio Panter SBP",  foto: "VOLTIO PANTER SBP.png",             areas: ["Mantenimiento"] },
-    { nombre: "Bota de goma para agua",                                                          areas: ["Mantenimiento"] },
-    { nombre: "Zapato Leo Würth S1",                  foto: "LEO WURTH S1.png",                  areas: ["Oficina"] },
-    { nombre: "Bota Fragua Plus Panter S3",           foto: "FRAGUA PLUS PANTER S3.png" }
+    { nombre: "Bota electricista Voltio Panter SBP", foto: "VOLTIO PANTER SBP.png",            areas: ["Mantenimiento"] },
+    { nombre: "Bota de goma para agua",                                                        areas: ["Mantenimiento"] },
+    { nombre: "Zapato Leo Würth S1",                 foto: "LEO WURTH S1.png",                 areas: ["Oficina"] },
+    { nombre: "Bota Fragua Plus Panter S3",          foto: "FRAGUA PLUS PANTER S3.png" }
 
   ],
 
@@ -362,6 +362,12 @@ function agregarEPI() {
   );
 
 
+  $(modeloSelect).on(
+    "change",
+    () => actualizarVistaPrevia(epiBox)
+  );
+
+
   // ================================================
   // CAMBIO DE EPI
   // ================================================
@@ -442,7 +448,7 @@ function modelosDisponibles(epi, area) {
 // SELECT2 DE MODELO (CON FOTO)
 // ======================================================
 
-function plantillaModelo(opcion, tamano) {
+function plantillaModelo(opcion, tamano, ampliable) {
 
   if (!opcion.id) {
     return opcion.text;
@@ -479,6 +485,23 @@ function plantillaModelo(opcion, tamano) {
         $(this).hide();
       });
 
+  // En la lista desplegable, tocar la foto la amplía (sin seleccionar)
+  if (ampliable) {
+
+    img
+      .css("cursor", "zoom-in")
+      .attr("title", "Ampliar foto")
+      .on("mousedown mouseup touchstart touchend", e => {
+        e.stopPropagation();
+      })
+      .on("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        ampliarFoto(CARPETA_FOTOS + foto, opcion.text);
+      });
+
+  }
+
   return contenedor
     .append(img)
     .append($("<span></span>").text(opcion.text));
@@ -501,12 +524,143 @@ function iniciarSelectModelo(modeloSelect, placeholder) {
     language: "es",
 
     templateResult: opcion =>
-      plantillaModelo(opcion, 56),
+      plantillaModelo(opcion, 90, true),
 
     templateSelection: opcion =>
-      plantillaModelo(opcion, 24)
+      plantillaModelo(opcion, 24, false)
 
   });
+
+}
+
+
+// ======================================================
+// VISTA PREVIA DEL MODELO ELEGIDO
+// ======================================================
+
+function actualizarVistaPrevia(epiBox) {
+
+  const modeloGroup =
+    epiBox.querySelector(".modelo-group");
+
+  const modeloSelect =
+    epiBox.querySelector(".modelo-select");
+
+  let preview =
+    modeloGroup.querySelector(".modelo-preview");
+
+  if (!preview) {
+
+    preview = document.createElement("img");
+    preview.className = "modelo-preview";
+    preview.alt = "";
+    preview.title = "Ampliar foto";
+
+    Object.assign(preview.style, {
+      width: "160px",
+      height: "160px",
+      objectFit: "contain",
+      background: "#fff",
+      border: "1px solid #ddd",
+      borderRadius: "8px",
+      marginTop: "10px",
+      cursor: "zoom-in",
+      display: "none"
+    });
+
+    preview.addEventListener("error", () => {
+      preview.style.display = "none";
+    });
+
+    preview.addEventListener("click", () => {
+      ampliarFoto(preview.dataset.ruta, preview.dataset.nombre);
+    });
+
+    modeloGroup.appendChild(preview);
+
+  }
+
+  const opcion =
+    modeloSelect.options[modeloSelect.selectedIndex];
+
+  const foto =
+    opcion && opcion.value && opcion.dataset.foto;
+
+  if (!foto) {
+    preview.style.display = "none";
+    return;
+  }
+
+  preview.dataset.ruta = CARPETA_FOTOS + foto;
+  preview.dataset.nombre = opcion.text;
+  preview.src = encodeURI(CARPETA_FOTOS + foto);
+  preview.style.display = "block";
+
+}
+
+
+// ======================================================
+// VISOR DE FOTO AMPLIADA
+// ======================================================
+
+function ampliarFoto(ruta, nombre) {
+
+  // Cerrar el desplegable si está abierto
+  $(".modelo-select").select2("close");
+
+  const fondo = document.createElement("div");
+
+  Object.assign(fondo.style, {
+    position: "fixed",
+    inset: "0",
+    background: "rgba(0,0,0,0.8)",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "20px",
+    zIndex: "100000",
+    cursor: "zoom-out"
+  });
+
+  const img = document.createElement("img");
+  img.src = encodeURI(ruta);
+  img.alt = nombre || "";
+
+  Object.assign(img.style, {
+    maxWidth: "95vw",
+    maxHeight: "80vh",
+    objectFit: "contain",
+    background: "#fff",
+    borderRadius: "10px",
+    padding: "10px"
+  });
+
+  const texto = document.createElement("div");
+  texto.textContent = (nombre || "") + "  ·  Toque para cerrar";
+
+  Object.assign(texto.style, {
+    color: "#fff",
+    marginTop: "12px",
+    fontSize: "15px",
+    textAlign: "center"
+  });
+
+  fondo.appendChild(img);
+  fondo.appendChild(texto);
+  document.body.appendChild(fondo);
+
+  function cerrar() {
+    fondo.remove();
+    document.removeEventListener("keydown", tecla);
+  }
+
+  function tecla(e) {
+    if (e.key === "Escape") cerrar();
+  }
+
+  fondo.addEventListener("click", cerrar);
+  document.addEventListener("keydown", tecla);
 
 }
 
