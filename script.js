@@ -19,19 +19,20 @@ const RAIZ_FOTOS = "Fotos/";
 
 // Subcarpeta de fotos de cada tipo de EPI (dentro de RAIZ_FOTOS)
 const CARPETAS_FOTOS = {
-  "Calzado de seguridad":      "Zapatos seguridad",
-  "Guantes":                   "Guantes",
-  "Gafas":                     "Gafas",
-  "Casco":                     "Casco",
-  "Protección auditiva":       "Protección Auditiva",
-  "Protección respiratoria":   "Proteccion respiratoria",
+  "Calzado de seguridad":     "Zapatos seguridad",
+  "Guantes":                  "Guantes",
+  "Protección auditiva":      "Protección Auditiva",
+  "Protección ocular/facial": "Protección ocular",
+  "Protección respiratoria":  "Protección respiratoria",
+  "Protección de la cabeza":  "Protección cabeza",
+  "Alta visibilidad":         "Alta visibilidad",
   "Protección para soldadura": "Soldadura",
   "Protección estrés térmico": "Estrés térmico"
 };
 
 // Súbalo (2, 3, 4…) cada vez que cambie o sustituya fotos,
 // para que los móviles carguen las nuevas y no las guardadas
-const VERSION_FOTOS = "1";
+const VERSION_FOTOS = "3";
 
 
 // ------------------------------------------------------
@@ -40,63 +41,102 @@ const VERSION_FOTOS = "1";
 
 // Cada modelo puede ser:
 //   - un texto: "Modelo 1"  → vale para todas las áreas, sin foto
-//   - un objeto: { nombre, foto, areas }
-//       foto  → nombre del archivo dentro de la carpeta de su EPI (opcional)
-//       areas → lista de áreas que pueden pedirlo (si no se pone, todas)
+//   - un objeto: { nombre, foto, areas, tallas, valor }
+//       foto   → nombre del archivo dentro de la carpeta de su EPI (opcional)
+//       areas  → lista de áreas que pueden pedirlo (si no se pone, todas)
+//       tallas → tallas de ESTE modelo; [] = sin talla
+//                (si no se pone, usa las de su EPI en TALLAS_EPI)
+//       valor  → texto que se guarda en el Excel si debe ser distinto
+//                del que ve el trabajador (si no se pone, el nombre)
 //
 // Un EPI sin modelos ([]) se muestra a todas las áreas.
 // Un EPI con modelos solo se muestra a las áreas que tengan al menos uno.
 
+// Áreas de producción (para los EPIs marcados como "PRODUCCIÓN")
+const PRODUCCION = ["Taller metálico", "Inyección"];
+
 const modelosEPI = {
 
-  "Guantes": [
-    "Modelo 1",
-    "Modelo 2",
-    "Modelo 3"
-  ],
-
-   "Calzado de seguridad": [
-
+  "Calzado de seguridad": [
     { nombre: "Zapato Sumun Panter S3",               foto: "SUMUN PANTER S3.png",               areas: ["Taller metálico", "Inyección"] },
-    { nombre: "Zapato Guepardo Adeepi S1",            foto: "GUEPARDO ADEEPI S1.png",           areas: ["Taller metálico", "Inyección"] },
+    { nombre: "Zapato Guepardo Adeepi S1",            foto: "GUEPARDO ADEEPI S1.png",            areas: ["Taller metálico", "Inyección"] },
     { nombre: "Zapato Tigre Adeepi S1",               foto: "TIGRE ADEEPI S1.png",               areas: ["Taller metálico", "Inyección"] },
+    { nombre: "Bota Fragua Plus Panter S3",           foto: "FRAGUA PLUS PANTER S3.png",         areas: ["Taller metálico", "Inyección"] },
     { nombre: "Zapato Naos Upower S3",                foto: "NAOS UPOWER S3.png",                areas: ["Instalaciones"] },
     { nombre: "Zapato Run Net Airbox Low Diadora S3", foto: "RUN NET AIRBOX LOW DIADORA S3.png", areas: ["Instalaciones"] },
     { nombre: "Bota electricista Voltio Panter SBP",  foto: "VOLTIO PANTER SBP.png",             areas: ["Mantenimiento"] },
     { nombre: "Bota de goma para agua",                                                          areas: ["Mantenimiento"] },
-    { nombre: "Zapato Leo Würth S1",                  foto: "LEO WURTH S1.png",                  areas: ["Oficina"] },
-    { nombre: "Bota Fragua Plus Panter S3",           foto: "FRAGUA PLUS PANTER S3.png",         areas: ["Taller metálico", "Inyección"] }
-
+    { nombre: "Zapato Leo Würth S1",                  foto: "LEO WURTH S1.png",                  areas: ["Oficina"] }
   ],
 
+  "Guantes": [
+    { nombre: "Guantes piel vacuno",                  foto: "GUANTES PIEL VACUNO.png" },
+    { nombre: "Guantes anticorte",                    foto: "GUANTES ANTICORTE.png" },
+    { nombre: "Guantes nitrilo (Agility Touch Juba)", foto: "GUANTES NITRILO AGILITY TOUCH JUBA.png" },
+    { nombre: "Guantes nitrilón",                     foto: "GUANTES NITRILON.png" },
+    { nombre: "Guantes nitrilo",                      foto: "GUANTES NITRILO.png" },
+    { nombre: "Guantes polinylon",                    foto: "GUANTES POLINYLON.png" },
+    { nombre: "Guantes soldador" },
+    { nombre: "Guantes impermeables frío y lluvia",   foto: "GUANTES IMPERMEABLES FRIO Y LLUVIA.png", areas: ["Instalaciones"], tallas: [] },
 
-  "Casco": [],
-
-  "Gafas": [
-    "Modelo 1"
+    // Mismo texto para el trabajador; "valor" es lo que llega al Excel para distinguirlos
+    { nombre: "Guante térmico anticalor", valor: "Guante térmico anticalor (modelo 1)", foto: "GUANTE ANTICALOR 1.png", tallas: [] },
+    { nombre: "Guante térmico anticalor", valor: "Guante térmico anticalor (modelo 2)", foto: "GUANTE ANTICALOR 2.png", tallas: [] }
   ],
 
-    "Protección auditiva": [
-    { nombre: "Orejeras (UNE-EN 352-1)",                     foto: "Protectores tipo orejeras.png" },
-    { nombre: "Orejeras de cogida a la nuca (UNE-EN 352-1)", foto: "PROTECTORES AUDITIVOS COGIDA NUCA.png", areas: ["Instalaciones"] },
-    { nombre: "Tapones desechables (EN 352-2)",              foto: "TAPONES AUDITIVOS DESECHABLES.png" },
+  "Protección auditiva": [
+    { nombre: "Orejeras (UNE-EN 352-1)",                      foto: "Protectores tipo orejeras.png" },
+    { nombre: "Orejeras de cogida a la nuca (UNE-EN 352-1)",  foto: "PROTECTORES AUDITIVOS COGIDA NUCA.png", areas: ["Instalaciones"] },
+    { nombre: "Tapones desechables (EN 352-2)",               foto: "TAPONES AUDITIVOS DESECHABLES.png" },
     { nombre: "Diadema de protección auditiva 3M (EN 352-2)", foto: "DIADEMA PROTECCIÓN AUDITIVA.png" }
   ],
 
+  "Protección ocular/facial": [
+    { nombre: "Gafas de montura universal (UNE-EN ISO 16321-1)", foto: "GAFAS MONTURA UNIVERSAL.png", areas: PRODUCCION },
+    { nombre: "Gafas de montura integral (UNE-EN ISO 16321-1)",  foto: "GAFAS MONTURA INTEGRAL.png",  areas: PRODUCCION },
+    { nombre: "Pantalla de protección facial",                   foto: "PANTALLA PROTECCION FACIAL.png", areas: PRODUCCION }
+  ],
+
+  "Protección respiratoria": [
+    { nombre: "Mascarilla FFP2 contra partículas (UNE-EN 149)",            foto: "MASCARILLA FFP2.png",                    areas: PRODUCCION },
+    { nombre: "Mascarilla FFP3 contra partículas (UNE-EN 149)",            foto: "MASCARILLA FFP3.png",                    areas: PRODUCCION },
+    { nombre: "Mascarilla de soldadura con carbón activo (UNE-EN 149)",    foto: "MASCARILLA SOLDADURA CARBON ACTIVO.png", areas: PRODUCCION }
+  ],
+
+  "Protección de la cabeza": [
+    { nombre: "Casco con barboquejo - Blanco (UNE-EN 397)",   foto: "CASCO BLANCO.png" },
+    { nombre: "Casco con barboquejo - Amarillo (UNE-EN 397)", foto: "CASCO AMARILLO.png" },
+    { nombre: "Casco con barboquejo - Negro (UNE-EN 397)",    foto: "CASCO NEGRO.png" }
+  ],
+
+  "Alta visibilidad": [
+    { nombre: "Chaleco reflectante serigrafiado", foto: "CHALECO REFLECTANTE.png" }
+  ],
+
   "Protección para soldadura": [
-    { nombre: "Mandil de soldador",    foto: "Mandil Soldador.png",    areas: ["Taller metálico"] },
-    { nombre: "Manguitos de soldador", foto: "MANGUITOS SOLDADOR.png",  areas: ["Taller metálico"] },
-    { nombre: "Polainas de soldador",  foto: "POLAINAS SOLDADOR.png",  areas: ["Taller metálico"] },
-    { nombre: "Bandana de soldador",   foto: "BANDANA SOLDADOR.png",   areas: ["Taller metálico"] }
+    { nombre: "Mandil de soldador",    foto: "Mandil Soldador.png",   areas: ["Taller metálico"] },
+    { nombre: "Manguitos de soldador", foto: "MAGUITOS SOLDADOR.png", areas: ["Taller metálico"] },
+    { nombre: "Polainas de soldador",  foto: "POLAINAS SOLDADOR.png", areas: ["Taller metálico"] },
+    { nombre: "Bandana de soldador",   foto: "BANDANA SOLDADOR.png",  areas: ["Taller metálico"] }
   ],
 
   "Protección estrés térmico": [
     { nombre: "Cubrecuello refrigerante Inuteq", foto: "Cubre cuello refrigerante INUTEQ.png", areas: ["Instalaciones", "Almacén"] },
-    { nombre: "Gorra refrigerante",              foto: "GORRA REFRIGERANTE.png",               areas: ["Instalaciones", "Almacén"] }
-  ],
+    { nombre: "Gorra refrigerante",              foto: "GORRA REFRIGERANTE.png",               areas: ["Instalaciones", "Almacén"] },
+    { nombre: "Tirantes de alta visibilidad",    foto: "TIRANTES ALTA VISIBILIDAD.png",        areas: ["Instalaciones", "Almacén"] }
+  ]
 
-  "Protección respiratoria": []
+};
 
+
+// ------------------------------------------------------
+// TALLAS
+// ------------------------------------------------------
+
+// EPIs que piden talla y tallas disponibles (obligatoria si el EPI aparece aquí)
+const TALLAS_EPI = {
+  "Calzado de seguridad": ["38", "39", "40", "41", "42", "43", "44", "45", "46"],
+  "Guantes":              ["7", "8", "9", "10"]
 };
 
 
@@ -165,6 +205,8 @@ document.addEventListener("DOMContentLoaded", () => {
             rellenarEPIs(epiSelect);
 
             actualizarModelos(box, epiSelect.value);
+
+            actualizarTallas(box, epiSelect.value);
 
           });
 
@@ -310,6 +352,25 @@ function agregarEPI() {
       </div>
 
 
+      <!-- TALLA -->
+
+      <div
+        class="form-group talla-group"
+        style="display:none;"
+      >
+
+        <label>
+          Talla
+          <span class="required">*</span>
+        </label>
+
+        <select class="talla-select">
+          <option value="">Seleccione talla</option>
+        </select>
+
+      </div>
+
+
       <!-- CANTIDAD -->
 
       <div class="form-group">
@@ -385,7 +446,10 @@ function agregarEPI() {
 
   $(modeloSelect).on(
     "change",
-    () => actualizarVistaPrevia(epiBox)
+    () => {
+      actualizarVistaPrevia(epiBox);
+      actualizarTallas(epiBox);
+    }
   );
 
 
@@ -398,6 +462,11 @@ function agregarEPI() {
     function () {
 
       actualizarModelos(
+        epiBox,
+        this.value
+      );
+
+      actualizarTallas(
         epiBox,
         this.value
       );
@@ -438,6 +507,30 @@ function normalizarModelo(modelo) {
   return typeof modelo === "string"
     ? { nombre: modelo }
     : modelo;
+
+}
+
+
+function valorModelo(modelo) {
+
+  return modelo.valor || modelo.nombre;
+
+}
+
+
+// Tallas que corresponden a un EPI y (si ya está elegido) a su modelo
+function tallasDe(epi, valor) {
+
+  const modelo =
+    (modelosEPI[epi] || [])
+      .map(normalizarModelo)
+      .find(m => valorModelo(m) === valor);
+
+  if (modelo && Array.isArray(modelo.tallas)) {
+    return modelo.tallas;
+  }
+
+  return TALLAS_EPI[epi] || [];
 
 }
 
@@ -831,7 +924,7 @@ function actualizarModelos(
   modelos.forEach(modelo => {
 
     const opcion =
-      new Option(modelo.nombre, modelo.nombre);
+      new Option(modelo.nombre, valorModelo(modelo));
 
     if (modelo.foto) {
       opcion.dataset.foto = rutaFoto(epiSeleccionado, modelo.foto);
@@ -852,7 +945,7 @@ function actualizarModelos(
 
   // Mantener el modelo elegido si sigue siendo válido
   const sigueValido =
-    modelos.some(m => m.nombre === anterior);
+    modelos.some(m => valorModelo(m) === anterior);
 
   $(modeloSelect)
     .val(sigueValido ? anterior : "")
@@ -861,6 +954,46 @@ function actualizarModelos(
 
   modeloGroup.style.display =
     "flex";
+
+}
+
+
+// ======================================================
+// ACTUALIZAR TALLAS
+// ======================================================
+
+function actualizarTallas(epiBox, epi) {
+
+  epi =
+    epi || epiBox.querySelector(".epi-select").value;
+
+  const modeloElegido =
+    epiBox.querySelector(".modelo-select").value;
+
+  const grupo =
+    epiBox.querySelector(".talla-group");
+
+  const select =
+    epiBox.querySelector(".talla-select");
+
+  const tallas =
+    tallasDe(epi, modeloElegido);
+
+  const anterior =
+    select.value;
+
+  select.innerHTML = "";
+  select.appendChild(new Option("Seleccione talla", ""));
+
+  tallas.forEach(t => {
+    select.appendChild(new Option(t, t));
+  });
+
+  select.value =
+    tallas.includes(anterior) ? anterior : "";
+
+  grupo.style.display =
+    tallas.length > 0 ? "flex" : "none";
 
 }
 
@@ -967,6 +1100,14 @@ const comentarios =
           .value;
 
 
+      const talla =
+        box
+          .querySelector(
+            ".talla-select"
+          )
+          .value;
+
+
       const cantidad =
         parseInt(
           box
@@ -1058,6 +1199,26 @@ const comentarios =
 
 
       // ==========================================
+      // TALLA
+      // ==========================================
+
+      if (
+        tallasDe(epi, modelo).length > 0 &&
+        !talla
+      ) {
+
+        alert(
+          `Debe seleccionar la talla de ${epi}.`
+        );
+
+        error = true;
+
+        return;
+
+      }
+
+
+      // ==========================================
       // AÑADIR EPI
       // ==========================================
 
@@ -1067,6 +1228,9 @@ const comentarios =
 
         Modelo:
           modelo || "",
+
+        Talla:
+          talla || "",
 
         Cantidad:
           cantidad
@@ -1257,6 +1421,14 @@ async function crearSolicitud() {
 
         resumen +=
           ` (${epi.Modelo})`;
+
+      }
+
+
+      if (epi.Talla) {
+
+        resumen +=
+          ` - talla ${epi.Talla}`;
 
       }
 
