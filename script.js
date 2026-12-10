@@ -48,13 +48,26 @@ const modelosEPI = {
     "Modelo 1"
   ],
 
-  "Chaleco": [],
+    "Protección auditiva": [
+    "Orejeras (UNE-EN 352-1)",
+    { nombre: "Orejeras de cogida a la nuca (UNE-EN 352-1)", areas: ["Instalaciones"] },
+    "Tapones desechables (EN 352-2)",
+    "Diadema de protección auditiva 3M (EN 352-2)"
+  ],
 
-  "Protección auditiva": [],
+  "Protección para soldadura": [
+    { nombre: "Mandil de soldador",    areas: ["Taller metálico"] },
+    { nombre: "Manguitos de soldador", areas: ["Taller metálico"] },
+    { nombre: "Polainas de soldador",  areas: ["Taller metálico"] },
+    { nombre: "Bandana de soldador",   areas: ["Taller metálico"] }
+  ],
 
-  "Protección respiratoria": [],
+  "Protección estrés térmico": [
+    { nombre: "Cubrecuello refrigerante Inuteq", areas: ["Instalaciones", "Almacén"] },
+    { nombre: "Gorra refrigerante",              areas: ["Instalaciones", "Almacén"] }
+  ],
 
-  "Arnés": []
+  "Protección respiratoria": []
 
 };
 
