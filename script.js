@@ -25,7 +25,7 @@ const CARPETAS_FOTOS = {
   "Protección ocular/facial": "Protección ocular",
   "Protección respiratoria":  "Protección respiratoria",
   "Protección de la cabeza":  "Protección cabeza",
-  "Alta visibilidad":         "Alta visibilidad",
+  "Otros":         "Otros",
   "Protección para soldadura": "Soldadura",
   "Protección estrés térmico": "Estrés térmico"
 };
@@ -109,7 +109,7 @@ const modelosEPI = {
     { nombre: "Casco con barboquejo - Negro (UNE-EN 397)",    foto: "CASCO NEGRO.png" }
   ],
 
-  "Alta visibilidad": [
+  "Otros": [
     { nombre: "Chaleco reflectante serigrafiado", foto: "CHALECO REFLECTANTE.png" }
   ],
 
