@@ -76,7 +76,7 @@ const modelosEPI = {
     { nombre: "Guantes nitrilón",                     foto: "GUANTES NITRILON.png" },
     { nombre: "Guantes nitrilo",                      foto: "GUANTES NITRILO.png" },
     { nombre: "Guantes polinylon",                    foto: "GUANTES POLINYLON.png" },
-    { nombre: "Guantes soldador" },
+    { nombre: "Guantes soldador",                    foto: "GUANTES SOLDADOR.png" },
     { nombre: "Guantes impermeables frío y lluvia",   foto: "GUANTES IMPERMEABLES FRIO Y LLUVIA.png", areas: ["Instalaciones"], tallas: [] },
 
     // Mismo texto para el trabajador; "valor" es lo que llega al Excel para distinguirlos
