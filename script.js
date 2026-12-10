@@ -10,14 +10,42 @@ const POWER_AUTOMATE_URL = "https://default9057cb6da67347c7b025e86c6b54bd.2d.env
 // MODELOS DE EPI
 // ======================================================
 
-// Carpeta del repositorio donde están las fotos de los modelos
-const CARPETA_FOTOS = "Fotos/Zapatos seguridad/";
+// ------------------------------------------------------
+// FOTOS
+// ------------------------------------------------------
+
+// Carpeta raíz de las fotos en el repositorio
+const RAIZ_FOTOS = "Fotos/";
+
+// Subcarpeta de fotos de cada tipo de EPI (dentro de RAIZ_FOTOS)
+const CARPETAS_FOTOS = {
+  "Calzado de seguridad":      "Zapatos seguridad",
+  "Guantes":                   "Guantes",
+  "Gafas":                     "Gafas",
+  "Casco":                     "Casco",
+  "Protección auditiva":       "Protección Auditiva",
+  "Protección respiratoria":   "Proteccion respiratoria",
+  "Protección para soldadura": "Soldadura",
+  "Protección estrés térmico": "Estrés térmico"
+};
+
+// Súbalo (2, 3, 4…) cada vez que cambie o sustituya fotos,
+// para que los móviles carguen las nuevas y no las guardadas
+const VERSION_FOTOS = "1";
+
+
+// ------------------------------------------------------
+// MODELOS
+// ------------------------------------------------------
 
 // Cada modelo puede ser:
 //   - un texto: "Modelo 1"  → vale para todas las áreas, sin foto
 //   - un objeto: { nombre, foto, areas }
-//       foto  → nombre del archivo dentro de CARPETA_FOTOS (opcional)
+//       foto  → nombre del archivo dentro de la carpeta de su EPI (opcional)
 //       areas → lista de áreas que pueden pedirlo (si no se pone, todas)
+//
+// Un EPI sin modelos ([]) se muestra a todas las áreas.
+// Un EPI con modelos solo se muestra a las áreas que tengan al menos uno.
 
 const modelosEPI = {
 
@@ -49,22 +77,22 @@ const modelosEPI = {
   ],
 
     "Protección auditiva": [
-    "Orejeras (UNE-EN 352-1)",
-    { nombre: "Orejeras de cogida a la nuca (UNE-EN 352-1)", areas: ["Instalaciones"] },
-    "Tapones desechables (EN 352-2)",
-    "Diadema de protección auditiva 3M (EN 352-2)"
+    { nombre: "Orejeras (UNE-EN 352-1)",                     foto: "Protectores tipo orejeras.png" },
+    { nombre: "Orejeras de cogida a la nuca (UNE-EN 352-1)", foto: "PROTECTORES AUDITIVOS COGIDA NUCA.png", areas: ["Instalaciones"] },
+    { nombre: "Tapones desechables (EN 352-2)",              foto: "TAPONES AUDITIVOS DESECHABLES.png" },
+    { nombre: "Diadema de protección auditiva 3M (EN 352-2)", foto: "DIADEMA PROTECCIÓN AUDITIVA.png" }
   ],
 
   "Protección para soldadura": [
-    { nombre: "Mandil de soldador",    areas: ["Taller metálico"] },
-    { nombre: "Manguitos de soldador", areas: ["Taller metálico"] },
-    { nombre: "Polainas de soldador",  areas: ["Taller metálico"] },
-    { nombre: "Bandana de soldador",   areas: ["Taller metálico"] }
+    { nombre: "Mandil de soldador",    foto: "Mandil Soldador.png",    areas: ["Taller metálico"] },
+    { nombre: "Manguitos de soldador", foto: "MAGUITOS SOLDADOR.png",  areas: ["Taller metálico"] },
+    { nombre: "Polainas de soldador",  foto: "POLAINAS SOLDADOR.png",  areas: ["Taller metálico"] },
+    { nombre: "Bandana de soldador",   foto: "BANDANA SOLDADOR.png",   areas: ["Taller metálico"] }
   ],
 
   "Protección estrés térmico": [
-    { nombre: "Cubrecuello refrigerante Inuteq", areas: ["Instalaciones", "Almacén"] },
-    { nombre: "Gorra refrigerante",              areas: ["Instalaciones", "Almacén"] }
+    { nombre: "Cubrecuello refrigerante Inuteq", foto: "Cubre cuello refrigerante INUTEQ.png", areas: ["Instalaciones", "Almacén"] },
+    { nombre: "Gorra refrigerante",              foto: "GORRA REFRIGERANTE.png",               areas: ["Instalaciones", "Almacén"] }
   ],
 
   "Protección respiratoria": []
@@ -119,7 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
-  // Cambio de área → recalcular modelos de los EPIs ya añadidos
+  // Cambio de área → recalcular EPIs y modelos de los ya añadidos
 
   document
     .getElementById("area")
@@ -131,12 +159,12 @@ document.addEventListener("DOMContentLoaded", () => {
           .querySelectorAll(".epi-box")
           .forEach(box => {
 
-            const epi =
-              box.querySelector(".epi-select").value;
+            const epiSelect =
+              box.querySelector(".epi-select");
 
-            if (epi) {
-              actualizarModelos(box, epi);
-            }
+            rellenarEPIs(epiSelect);
+
+            actualizarModelos(box, epiSelect.value);
 
           });
 
@@ -210,32 +238,8 @@ function agregarEPI() {
   // OPCIONES DE EPI
   // ================================================
 
-  let opcionesEPI = `
-
-    <option
-      value=""
-      selected
-      disabled
-    >
-      Seleccione un EPI
-    </option>
-
-  `;
-
-
-  Object.keys(modelosEPI)
-    .forEach(epi => {
-
-
-      opcionesEPI += `
-
-        <option value="${epi}">
-          ${epi}
-        </option>
-
-      `;
-
-    });
+  // Se rellenan más abajo con rellenarEPIs(), según el área elegida
+  const opcionesEPI = "";
 
 
   // ================================================
@@ -358,6 +362,9 @@ function agregarEPI() {
     );
 
 
+  rellenarEPIs(epiSelect);
+
+
   $(epiSelect).select2({
 
     width: "100%",
@@ -459,6 +466,78 @@ function modelosDisponibles(epi, area) {
 
 
 // ======================================================
+// EPIs: FILTRO POR ÁREA
+// ======================================================
+
+function epiDisponible(epi, area) {
+
+  const modelos = modelosEPI[epi] || [];
+
+  // Sin modelos (Casco, etc.) → para todas las áreas
+  if (modelos.length === 0) {
+    return true;
+  }
+
+  // Sin área elegida todavía → se muestran todos
+  if (!area) {
+    return true;
+  }
+
+  return modelosDisponibles(epi, area).length > 0;
+
+}
+
+
+function rellenarEPIs(epiSelect) {
+
+  const area =
+    document.getElementById("area").value;
+
+  const anterior =
+    epiSelect.value;
+
+  const disponibles =
+    Object.keys(modelosEPI)
+      .filter(epi => epiDisponible(epi, area));
+
+  $(epiSelect)
+    .empty()
+    .append(new Option("", ""));
+
+  disponibles.forEach(epi => {
+    epiSelect.appendChild(new Option(epi, epi));
+  });
+
+  // Mantener el EPI elegido si sigue disponible (solo refresca la vista)
+  $(epiSelect)
+    .val(disponibles.includes(anterior) ? anterior : "")
+    .trigger("change.select2");
+
+}
+
+
+// ======================================================
+// RUTAS DE FOTOS
+// ======================================================
+
+function rutaFoto(epi, archivo) {
+
+  const carpeta =
+    CARPETAS_FOTOS[epi] || epi;
+
+  return RAIZ_FOTOS + carpeta + "/" + archivo;
+
+}
+
+
+function urlFoto(ruta) {
+
+  return encodeURI(ruta) + "?v=" + encodeURIComponent(VERSION_FOTOS);
+
+}
+
+
+// ======================================================
 // SELECT2 DE MODELO (CON FOTO)
 // ======================================================
 
@@ -485,7 +564,7 @@ function plantillaModelo(opcion, tamano, ampliable) {
 
   const img =
     $("<img>")
-      .attr("src", encodeURI(CARPETA_FOTOS + foto))
+      .attr("src", urlFoto(foto))
       .attr("alt", "")
       .css({
         width: tamano + "px",
@@ -511,7 +590,7 @@ function plantillaModelo(opcion, tamano, ampliable) {
       .on("click", e => {
         e.preventDefault();
         e.stopPropagation();
-        ampliarFoto(CARPETA_FOTOS + foto, opcion.text);
+        ampliarFoto(foto, opcion.text);
       });
 
   }
@@ -605,9 +684,9 @@ function actualizarVistaPrevia(epiBox) {
     return;
   }
 
-  preview.dataset.ruta = CARPETA_FOTOS + foto;
+  preview.dataset.ruta = foto;
   preview.dataset.nombre = opcion.text;
-  preview.src = encodeURI(CARPETA_FOTOS + foto);
+  preview.src = urlFoto(foto);
   preview.style.display = "block";
 
 }
@@ -638,7 +717,7 @@ function ampliarFoto(ruta, nombre) {
   });
 
   const img = document.createElement("img");
-  img.src = encodeURI(ruta);
+  img.src = urlFoto(ruta);
   img.alt = nombre || "";
 
   Object.assign(img.style, {
@@ -755,7 +834,7 @@ function actualizarModelos(
       new Option(modelo.nombre, modelo.nombre);
 
     if (modelo.foto) {
-      opcion.dataset.foto = modelo.foto;
+      opcion.dataset.foto = rutaFoto(epiSeleccionado, modelo.foto);
     }
 
     modeloSelect.appendChild(opcion);
@@ -909,6 +988,23 @@ const comentarios =
           "Debe seleccionar todos los EPIs."
         );
 
+
+        error = true;
+
+        return;
+
+      }
+
+
+      // ==========================================
+      // EPI VÁLIDO PARA EL ÁREA
+      // ==========================================
+
+      if (area && !epiDisponible(epi, area)) {
+
+        alert(
+          `${epi} no está disponible para el área ${area}.`
+        );
 
         error = true;
 
