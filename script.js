@@ -10,6 +10,15 @@ const POWER_AUTOMATE_URL = "https://default9057cb6da67347c7b025e86c6b54bd.2d.env
 // MODELOS DE EPI
 // ======================================================
 
+// Carpeta del repositorio donde están las fotos de los modelos
+const CARPETA_FOTOS = "Fotos/Zapatos seguridad/";
+
+// Cada modelo puede ser:
+//   - un texto: "Modelo 1"  → vale para todas las áreas, sin foto
+//   - un objeto: { nombre, foto, areas }
+//       foto  → nombre del archivo dentro de CARPETA_FOTOS (opcional)
+//       areas → lista de áreas que pueden pedirlo (si no se pone, todas)
+
 const modelosEPI = {
 
   "Guantes": [
@@ -19,7 +28,17 @@ const modelosEPI = {
   ],
 
   "Calzado de seguridad": [
-    "Modelo 1"
+
+    { nombre: "Zapato Sumun Panter S3",              foto: "SUMUN_PANTER_S3.png",              areas: ["Taller metálico", "Inyección"] },
+    { nombre: "Zapato Guepardo Adeepi S1",           foto: "GUEPARDO_ADEEPI__S1_.png",         areas: ["Taller metálico", "Inyección"] },
+    { nombre: "Zapato Tigre Adeepi S1",              foto: "TIGRE_ADEEPI_S1.png",              areas: ["Taller metálico", "Inyección"] },
+    { nombre: "Zapato Naos Upower S3",               foto: "NAOS_UPOWER_S3.png",               areas: ["Instalaciones"] },
+    { nombre: "Zapato Run Net Airbox Low Diadora S3", foto: "RUN_NET_AIRBOX_LOW_DIADORA_S3.png", areas: ["Instalaciones"] },
+    { nombre: "Bota electricista Voltio Panter SBP", foto: "VOLTIO_PANTER_SBP.png",            areas: ["Mantenimiento"] },
+    { nombre: "Bota de goma para agua",                                                        areas: ["Mantenimiento"] },
+    { nombre: "Zapato Leo Würth S1",                 foto: "LEO_WURTH_S1.png",                 areas: ["Oficina"] },
+    { nombre: "Bota Fragua Plus Panter S3",          foto: "FRAGUA_PLUS_PANTER_S3.png" }
+
   ],
 
   "Casco": [],
@@ -83,6 +102,31 @@ document.addEventListener("DOMContentLoaded", () => {
     .addEventListener(
       "click",
       nuevaSolicitud
+    );
+
+
+  // Cambio de área → recalcular modelos de los EPIs ya añadidos
+
+  document
+    .getElementById("area")
+    .addEventListener(
+      "change",
+      () => {
+
+        document
+          .querySelectorAll(".epi-box")
+          .forEach(box => {
+
+            const epi =
+              box.querySelector(".epi-select").value;
+
+            if (epi) {
+              actualizarModelos(box, epi);
+            }
+
+          });
+
+      }
     );
 
 
@@ -312,16 +356,10 @@ function agregarEPI() {
   });
 
 
-  $(modeloSelect).select2({
-
-    width: "100%",
-
-    placeholder:
-      "Seleccione un modelo",
-
-    language: "es"
-
-  });
+  iniciarSelectModelo(
+    modeloSelect,
+    "Seleccione un modelo"
+  );
 
 
   // ================================================
@@ -365,6 +403,115 @@ function agregarEPI() {
 
 
 // ======================================================
+// MODELOS: FILTRO POR ÁREA
+// ======================================================
+
+function normalizarModelo(modelo) {
+
+  return typeof modelo === "string"
+    ? { nombre: modelo }
+    : modelo;
+
+}
+
+
+function tieneModelosPorArea(epi) {
+
+  return (modelosEPI[epi] || [])
+    .map(normalizarModelo)
+    .some(m => Array.isArray(m.areas));
+
+}
+
+
+function modelosDisponibles(epi, area) {
+
+  // Si el EPI depende del área y aún no se ha elegido, no se muestra nada
+  if (!area && tieneModelosPorArea(epi)) {
+    return [];
+  }
+
+  return (modelosEPI[epi] || [])
+    .map(normalizarModelo)
+    .filter(m => !m.areas || m.areas.includes(area));
+
+}
+
+
+// ======================================================
+// SELECT2 DE MODELO (CON FOTO)
+// ======================================================
+
+function plantillaModelo(opcion, tamano) {
+
+  if (!opcion.id) {
+    return opcion.text;
+  }
+
+  const foto =
+    opcion.element &&
+    opcion.element.dataset.foto;
+
+  if (!foto) {
+    return opcion.text;
+  }
+
+  const contenedor =
+    $("<span></span>").css({
+      display: "flex",
+      alignItems: "center",
+      gap: "10px"
+    });
+
+  const img =
+    $("<img>")
+      .attr("src", encodeURI(CARPETA_FOTOS + foto))
+      .attr("alt", "")
+      .css({
+        width: tamano + "px",
+        height: tamano + "px",
+        objectFit: "contain",
+        background: "#fff",
+        borderRadius: "4px",
+        flex: "0 0 " + tamano + "px"
+      })
+      .on("error", function () {
+        $(this).hide();
+      });
+
+  return contenedor
+    .append(img)
+    .append($("<span></span>").text(opcion.text));
+
+}
+
+
+function iniciarSelectModelo(modeloSelect, placeholder) {
+
+  if ($(modeloSelect).hasClass("select2-hidden-accessible")) {
+    $(modeloSelect).select2("destroy");
+  }
+
+  $(modeloSelect).select2({
+
+    width: "100%",
+
+    placeholder: placeholder,
+
+    language: "es",
+
+    templateResult: opcion =>
+      plantillaModelo(opcion, 56),
+
+    templateSelection: opcion =>
+      plantillaModelo(opcion, 24)
+
+  });
+
+}
+
+
+// ======================================================
 // ACTUALIZAR MODELOS
 // ======================================================
 
@@ -386,70 +533,87 @@ function actualizarModelos(
     );
 
 
+  const area =
+    document.getElementById("area").value;
+
+
+  const tieneModelos =
+    (modelosEPI[epiSeleccionado] || []).length > 0;
+
+
   const modelos =
-    modelosEPI[
-      epiSeleccionado
-    ] || [];
-
-
-  // ================================================
-  // LIMPIAR
-  // ================================================
-
-  $(modeloSelect)
-    .empty()
-    .append(`
-
-      <option value="">
-        Seleccione un modelo
-      </option>
-
-    `);
-
-
-  // ================================================
-  // TIENE MODELOS
-  // ================================================
-
-  if (modelos.length > 0) {
-
-
-    modeloGroup.style.display =
-      "flex";
-
-
-    modelos.forEach(
-      modelo => {
-
-        $(modeloSelect)
-          .append(`
-
-            <option value="${modelo}">
-              ${modelo}
-            </option>
-
-          `);
-
-      }
+    modelosDisponibles(
+      epiSeleccionado,
+      area
     );
 
 
-  } else {
+  const anterior =
+    modeloSelect.value;
 
 
-    // ============================================
-    // NO TIENE MODELO
-    // ============================================
+  // ================================================
+  // NO TIENE MODELO
+  // ================================================
+
+  if (!tieneModelos) {
+
+    $(modeloSelect).empty();
 
     modeloGroup.style.display =
       "none";
-
 
     $(modeloSelect)
       .val("")
       .trigger("change");
 
+    return;
+
   }
+
+
+  // ================================================
+  // RELLENAR
+  // ================================================
+
+  $(modeloSelect)
+    .empty()
+    .append(new Option("", ""));
+
+
+  modelos.forEach(modelo => {
+
+    const opcion =
+      new Option(modelo.nombre, modelo.nombre);
+
+    if (modelo.foto) {
+      opcion.dataset.foto = modelo.foto;
+    }
+
+    modeloSelect.appendChild(opcion);
+
+  });
+
+
+  iniciarSelectModelo(
+    modeloSelect,
+    !area && tieneModelosPorArea(epiSeleccionado)
+      ? "Seleccione primero el área"
+      : "Seleccione un modelo"
+  );
+
+
+  // Mantener el modelo elegido si sigue siendo válido
+  const sigueValido =
+    modelos.some(m => m.nombre === anterior);
+
+  $(modeloSelect)
+    .val(sigueValido ? anterior : "")
+    .trigger("change");
+
+
+  modeloGroup.style.display =
+    "flex";
 
 }
 
@@ -608,12 +772,11 @@ const comentarios =
       // MODELO
       // ==========================================
 
-      const modelosDisponibles =
-        modelosEPI[epi] || [];
-
+      // (si falta el área, lo avisa validarFormulario)
 
       if (
-        modelosDisponibles.length > 0 &&
+        area &&
+        modelosDisponibles(epi, area).length > 0 &&
         !modelo
       ) {
 
