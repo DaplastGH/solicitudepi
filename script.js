@@ -115,7 +115,7 @@ const modelosEPI = {
 
   "Protección para soldadura": [
     { nombre: "Mandil de soldador",    foto: "Mandil Soldador.png",   areas: ["Taller metálico"] },
-    { nombre: "Manguitos de soldador", foto: "MAGUITOS SOLDADOR.png", areas: ["Taller metálico"] },
+    { nombre: "Manguitos de soldador", foto: "MANGUITOS SOLDADOR.png", areas: ["Taller metálico"] },
     { nombre: "Polainas de soldador",  foto: "POLAINAS SOLDADOR.png", areas: ["Taller metálico"] },
     { nombre: "Bandana de soldador",   foto: "BANDANA SOLDADOR.png",  areas: ["Taller metálico"] }
   ],
