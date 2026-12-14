@@ -116,10 +116,6 @@ const modelosEPI = {
     { nombre: "Casco con barboquejo - Negro (UNE-EN 397)",    foto: "CASCO NEGRO.png" }
   ],
 
-  "Otros": [
-    { nombre: "Chaleco reflectante serigrafiado", foto: "CHALECO REFLECTANTE.png" }
-  ],
-
   "Protección para soldadura": [
     { nombre: "Mandil de soldador",    foto: "Mandil Soldador.png",   areas: ["Taller metálico"] },
     { nombre: "Manguitos de soldador", foto: "MANGUITOS SOLDADOR.png", areas: ["Taller metálico"] },
@@ -144,6 +140,10 @@ const modelosEPI = {
     { nombre: "Chaqueta ignífuga soldadura alta visibilidad",            foto: "CHAQUETA IGNIFUGA SOLDADURA.png", tallas: TALLAS_M_2XL, areas: ["Taller metálico"] },
     { nombre: "Chaqueta soft shell bicolor con mangas alta visibilidad", foto: "CHAQUETA SOFT SHELL BICOLOR.png", tallas: TALLAS_M_2XL, areas: ["Instalaciones"] },
     { nombre: "Buzo ignífugo soldador Würth",                            foto: "BUZO IGNIFUGO SOLDADOR WURTH.png", tallas: TALLAS_M_2XL, areas: ["Taller metálico"] }
+  ],
+
+  "Otros": [
+    { nombre: "Chaleco reflectante serigrafiado", foto: "CHALECO REFLECTANTE.png" }
   ]
 
 };
@@ -453,7 +453,10 @@ function agregarEPI() {
     placeholder:
       "Seleccione un EPI",
 
-    language: "es"
+    language: "es",
+
+    // Sin caja de búsqueda: hay pocas opciones y en el móvil abre el teclado
+    minimumResultsForSearch: Infinity
 
   });
 
@@ -728,6 +731,8 @@ function iniciarSelectModelo(modeloSelect, placeholder) {
     placeholder: placeholder,
 
     language: "es",
+
+    minimumResultsForSearch: Infinity,
 
     templateResult: opcion =>
       plantillaModelo(opcion, 90, true),
