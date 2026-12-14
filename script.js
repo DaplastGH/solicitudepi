@@ -25,7 +25,6 @@ const CARPETAS_FOTOS = {
   "Protección ocular/facial": "Protección ocular",
   "Protección respiratoria":  "Protección respiratoria",
   "Protección de la cabeza":  "Protección cabeza",
-  "Otros":         "Otros",
   "Protección para soldadura": "Soldadura",
   "Protección estrés térmico": "Estrés térmico",
   "Ropa de trabajo":           "Ropa trabajo"
@@ -139,11 +138,8 @@ const modelosEPI = {
     { nombre: "Camisa ignífuga soldadura alta visibilidad",              foto: "CAMISA IGNIFUGA SOLDADURA.png", tallas: TALLAS_M_2XL, areas: ["Taller metálico"] },
     { nombre: "Chaqueta ignífuga soldadura alta visibilidad",            foto: "CHAQUETA IGNIFUGA SOLDADURA.png", tallas: TALLAS_M_2XL, areas: ["Taller metálico"] },
     { nombre: "Chaqueta soft shell bicolor con mangas alta visibilidad", foto: "CHAQUETA SOFT SHELL BICOLOR.png", tallas: TALLAS_M_2XL, areas: ["Instalaciones"] },
-    { nombre: "Buzo ignífugo soldador Würth",                            foto: "BUZO IGNIFUGO SOLDADOR WURTH.png", tallas: TALLAS_M_2XL, areas: ["Taller metálico"] }
-  ],
-
-  "Otros": [
-    { nombre: "Chaleco reflectante serigrafiado", foto: "CHALECO REFLECTANTE.png" }
+    { nombre: "Buzo ignífugo soldador Würth",                            foto: "BUZO IGNIFUGO SOLDADOR WURTH.png", tallas: TALLAS_M_2XL, areas: ["Taller metálico"] },
+    { nombre: "Chaleco reflectante serigrafiado",                        foto: "CHALECO REFLECTANTE.png" }
   ]
 
 };
