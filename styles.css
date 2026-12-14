@@ -425,6 +425,8 @@ select:focus {
     font-size: 19px;
   }
 
+}
+
   /* =====================================================
    SOLICITUDES PENDIENTES
    ===================================================== */
@@ -503,4 +505,25 @@ select:focus {
 
 }
 
+
+/* Desplegables más altos: las 10 categorías se ven de una vez */
+.select2-container--open .select2-results > .select2-results__options {
+  max-height: 60vh !important;
+}
+
+/* Barra de desplazamiento siempre visible cuando hay más opciones */
+.select2-results__options {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #9bb0c3 #eef2f5;
+}
+.select2-results__options::-webkit-scrollbar {
+  width: 8px;
+}
+.select2-results__options::-webkit-scrollbar-thumb {
+  background: #9bb0c3;
+  border-radius: 4px;
+}
+.select2-results__options::-webkit-scrollbar-track {
+  background: #eef2f5;
 }
