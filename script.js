@@ -27,7 +27,8 @@ const CARPETAS_FOTOS = {
   "Protección de la cabeza":  "Protección cabeza",
   "Otros":         "Otros",
   "Protección para soldadura": "Soldadura",
-  "Protección estrés térmico": "Estrés térmico"
+  "Protección estrés térmico": "Estrés térmico",
+  "Ropa de trabajo":           "Ropa trabajo"
 };
 
 // Súbalo (2, 3, 4…) cada vez que cambie o sustituya fotos,
@@ -54,6 +55,12 @@ const VERSION_FOTOS = "3";
 
 // Áreas de producción (para los EPIs marcados como "PRODUCCIÓN")
 const PRODUCCION = ["Taller metálico", "Inyección"];
+
+// Tallas de ropa
+const TALLAS_S_3XL = ["S", "M", "L", "XL", "2XL", "3XL"];
+const TALLAS_M_3XL = ["M", "L", "XL", "2XL", "3XL"];
+const TALLAS_M_2XL = ["M", "L", "XL", "2XL"];
+const TALLAS_M_XL  = ["M", "L", "XL"];
 
 const modelosEPI = {
 
@@ -124,6 +131,19 @@ const modelosEPI = {
     { nombre: "Cubrecuello refrigerante Inuteq", foto: "Cubre cuello refrigerante INUTEQ.png", areas: ["Instalaciones", "Almacén"] },
     { nombre: "Gorra refrigerante",              foto: "GORRA REFRIGERANTE.png",               areas: ["Instalaciones", "Almacén"] },
     { nombre: "Tirantes de alta visibilidad",    foto: "TIRANTES ALTA VISIBILIDAD.png",        areas: ["Instalaciones", "Almacén"] }
+  ],
+
+  "Ropa de trabajo": [
+    { nombre: "Pantalón gris clásico alta visibilidad",                  tallas: TALLAS_S_3XL },
+    { nombre: "Pantalón gris instalaciones alta visibilidad",            tallas: TALLAS_S_3XL, areas: ["Instalaciones"] },
+    { nombre: "Pantalón ignífugo soldadura alta visibilidad",            tallas: TALLAS_M_2XL, areas: ["Taller metálico"] },
+    { nombre: "Camiseta gris alta visibilidad",                          tallas: TALLAS_M_3XL },
+    { nombre: "Polo alta visibilidad",                                   tallas: TALLAS_M_XL,  areas: ["Instalaciones", "Almacén"] },
+    { nombre: "Chaqueta gris classic alta visibilidad",                  tallas: TALLAS_S_3XL },
+    { nombre: "Camisa ignífuga soldadura alta visibilidad",              tallas: TALLAS_M_2XL, areas: ["Taller metálico"] },
+    { nombre: "Chaqueta ignífuga soldadura alta visibilidad",            tallas: TALLAS_M_2XL, areas: ["Taller metálico"] },
+    { nombre: "Chaqueta soft shell bicolor con mangas alta visibilidad", tallas: TALLAS_M_2XL, areas: ["Instalaciones"] },
+    { nombre: "Buzo ignífugo soldador Würth",                            tallas: TALLAS_M_2XL, areas: ["Taller metálico"] }
   ]
 
 };
